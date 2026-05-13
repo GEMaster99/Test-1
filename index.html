@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPAN 1010 — Examen: Módulos 1 y 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF7F2;
+  --card: #FFFFFF;
+  --purple: #492365;
+  --purple-mid: #6B3990;
+  --purple-pale: #EFE8F7;
+  --purple-dark: #301549;
+  --gold: #C9852A;
+  --gold-pale: #FDF3E3;
+  --green: #2D6A4F;
+  --green-pale: #D8EFDE;
+  --red: #B5451B;
+  --red-pale: #FDEAE4;
+  --text: #1A1218;
+  --text-muted: #6E5F7A;
+  --border: #DDD3E8;
+  --shadow: 0 2px 12px rgba(73,35,101,0.09);
+  --radius: 14px;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Source Sans 3', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.main-header {
+  background: var(--purple-dark);
+  color: #fff;
+  padding: 1.2rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.header-content {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.header-subtitle {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.section-container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.section-indicator {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.nav-buttons { display: flex; gap: 0.6rem; }
+
+.btn-nav {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--purple);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-nav:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-pale); }
+.btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.section-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border-left: 5px solid var(--purple);
+}
+
+.section-card-head {
+  background: var(--purple-pale);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.section-num {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--purple);
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.section-pts {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.section-instr {
+  padding: 0.65rem 1.5rem 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.section-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+.text-input {
+  border: none;
+  border-bottom: 2px solid var(--border);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--text);
+  padding: 0.25rem 0.3rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+}
+
+.text-input:focus { border-bottom-color: var(--purple); }
+.text-input::placeholder { color: #b8afc3; font-style: italic; }
+
+.text-input:disabled {
+  cursor: not-allowed;
+  color: var(--text);
+}
+
+.text-input.correct {
+  background: var(--green-pale);
+  border-bottom-color: var(--green);
+}
+
+.text-input.incorrect {
+  background: var(--red-pale);
+  border-bottom-color: var(--red);
+}
+
+.vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+.vocab-item { display: flex; flex-direction: column; gap: 0.3rem; }
+.item-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+.item-english { font-size: 0.95rem; font-weight: 500; color: var(--text); margin-bottom: 0.15rem; }
+.item-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 0.65rem; font-weight: 700; margin-right: 0.3rem; flex-shrink: 0; }
+
+.art-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+.art-row { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; }
+.art-noun { font-weight: 600; color: var(--text); min-width: 150px; }
+.art-input { width: 65px; text-align: center; }
+.art-divider { color: var(--border); font-size: 1.1rem; }
+
+.conj-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.conj-table th { background: var(--purple); color: #fff; padding: 0.55rem 0.65rem; font-family: var(--font-serif); font-size: 0.9rem; font-weight: 700; text-align: center; }
+.conj-table th:first-child { text-align: left; background: var(--purple-dark); font-size: 0.75rem; font-family: var(--font-sans); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.conj-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.conj-table tr:last-child td { border-bottom: none; }
+.conj-table tr:hover td { background: #faf8fe; }
+.conj-table td:first-child { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; width: 20px; }
+.conj-input { width: 100%; }
+
+.ser-estar-list { display: flex; flex-direction: column; gap: 1rem; }
+.ser-estar-item { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; font-size: 0.96rem; }
+.verb-choices { display: flex; gap: 0.35rem; }
+.verb-btn { padding: 0.25rem 0.8rem; border: 2px solid var(--border); border-radius: 18px; background: #fff; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; font-style: italic; }
+.verb-btn:hover { border-color: var(--purple-mid); color: var(--purple); }
+.verb-btn.selected { background: var(--purple); border-color: var(--purple); color: #fff; }
+.verb-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+.verb-btn.correct { background: var(--green); border-color: var(--green); color: #fff; }
+.verb-btn.incorrect { background: var(--red); border-color: var(--red); color: #fff; }
+
+.trad-list { display: flex; flex-direction: column; gap: 1rem; }
+.trad-item { display: flex; flex-direction: column; gap: 0.3rem; }
+.trad-label { font-size: 0.92rem; color: var(--text); display: flex; align-items: center; gap: 0.35rem; }
+
+.matching-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 2rem; align-items: center; margin-bottom: 1.5rem; }
+.matching-left { display: flex; align-items: center; gap: 0.4rem; }
+.match-select { width: 50px; padding: 0.25rem 0.35rem; border: 2px solid var(--border); border-radius: 6px; font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: var(--purple); background: #fff; outline: none; cursor: pointer; transition: border-color 0.2s; }
+.match-select:focus { border-color: var(--purple); }
+.match-select:disabled { cursor: not-allowed; opacity: 0.7; }
+
+.vocab-subhead { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--purple); margin-top: 1rem; margin-bottom: 0.6rem; }
+.vocab-grid-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.vocab-item-b { display: flex; flex-direction: column; gap: 0.25rem; }
+.vocab-prompt { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+.section-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  gap: 1rem;
+}
+
+.footer-nav { display: flex; gap: 0.6rem; }
+
+/* ── SECTION FEEDBACK ── */
+.section-feedback {
+  background: var(--gold-pale);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.section-feedback-score {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.section-feedback-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.feedback-items { display: flex; flex-direction: column; gap: 0.5rem; }
+.feedback-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.feedback-icon { font-size: 1rem; flex-shrink: 0; width: 24px; text-align: center; }
+.feedback-content { flex: 1; }
+.feedback-correct { color: var(--green); font-weight: 600; }
+.feedback-incorrect { color: var(--red); }
+
+@media (max-width: 600px) {
+  .section-header { flex-direction: column; align-items: flex-start; }
+  .matching-grid { grid-template-columns: 1fr; }
+  .vocab-grid-section { grid-template-columns: 1fr; }
+  .section-footer { flex-direction: column; }
+  .footer-nav { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="main-header">
+  <div class="header-content">
+    <div>
+      <div class="header-title">SPAN 1010 — Examen: Módulos 1 y 2</div>
+      <div class="header-subtitle">Summer 2026</div>
+    </div>
+  </div>
+</header>
+
+<div id="test-screen" class="screen active">
+  <div class="section-container">
+
+    <div id="sec-1" class="section">
+      <div class="section-header">
+        <div class="section-indicator">Section 1 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(1)" disabled>← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(1)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">I.</span>
+          <span class="section-title">Vocabulario — Escribe en español</span>
+          <span class="section-pts">10 pts</span>
+        </div>
+        <p class="section-instr">Write the Spanish word or phrase for each English prompt. Include the article where indicated.</p>
+        <div class="section-body">
+          <div class="vocab-grid">
+            <div class="vocab-item"><div class="item-label">1.</div><div class="item-english">fifteen</div><input class="text-input" id="s1-0" placeholder="en español..." autocomplete="off"></div>
+            <div class="vocab-item"><div class="item-label">2.</div><div class="item-english">Good morning.</div><input class="text-input" id="s1-1" placeholder="en español..." autocomplete="off"></div>
+            <div class="vocab-item"><div class="item-label">3.</div><div class="item-english">the notebook <small style="color:var(--text-muted)">(w/ article)</small></div><input class="text-input" id="s1-2" placeholder="en español..." autocomplete="off"></div>
+            <div class="vocab-item"><div class="item-label">4.</div><div class="item-english">twenty-nine</div><input class="text-input" id="s1-3" placeholder="en español..." autocomplete="off"></div>
+            <div class="vocab-item"><div class="item-label">5.</div><div class="item-english">See you later.</div><input class="text-input" id="s1-4" placeholder="en español..." autocomplete="off"></div>
+          </div>
+        </div>
+        <div id="feedback-s1"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(1)" disabled>← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(1)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-2" class="section" style="display:none">
+      <div class="section-header">
+        <div class="section-indicator">Section 2 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(1)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(2)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">II.</span>
+          <span class="section-title">Los artículos</span>
+          <span class="section-pts">10 pts</span>
+        </div>
+        <p class="section-instr">Write the correct definite article (el / la) and indefinite article (un / una) for each noun.</p>
+        <div class="section-body">
+          <div class="art-grid">
+            <div class="art-row"><span class="item-num">1</span><input class="text-input art-input" id="s2-def-0" placeholder="el/la"><span class="art-divider">/</span><input class="text-input art-input" id="s2-indef-0" placeholder="un/una"><span class="art-noun">libro <em style="font-size:.75rem;color:var(--text-muted)">(m.)</em></span></div>
+            <div class="art-row"><span class="item-num">2</span><input class="text-input art-input" id="s2-def-1" placeholder="el/la"><span class="art-divider">/</span><input class="text-input art-input" id="s2-indef-1" placeholder="un/una"><span class="art-noun">mesa <em style="font-size:.75rem;color:var(--text-muted)">(f.)</em></span></div>
+            <div class="art-row"><span class="item-num">3</span><input class="text-input art-input" id="s2-def-2" placeholder="el/la"><span class="art-divider">/</span><input class="text-input art-input" id="s2-indef-2" placeholder="un/una"><span class="art-noun">bolígrafo <em style="font-size:.75rem;color:var(--text-muted)">(m.)</em></span></div>
+            <div class="art-row"><span class="item-num">4</span><input class="text-input art-input" id="s2-def-3" placeholder="el/la"><span class="art-divider">/</span><input class="text-input art-input" id="s2-indef-3" placeholder="un/una"><span class="art-noun">puerta <em style="font-size:.75rem;color:var(--text-muted)">(f.)</em></span></div>
+            <div class="art-row"><span class="item-num">5</span><input class="text-input art-input" id="s2-def-4" placeholder="el/la"><span class="art-divider">/</span><input class="text-input art-input" id="s2-indef-4" placeholder="un/una"><span class="art-noun">profesora <em style="font-size:.75rem;color:var(--text-muted)">(f.)</em></span></div>
+          </div>
+        </div>
+        <div id="feedback-s2"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(1)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(2)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-3" class="section" style="display:none">
+      <div class="section-header">
+        <div class="section-indicator">Section 3 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(2)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(3)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">III.</span>
+          <span class="section-title">Conjugación</span>
+          <span class="section-pts">20 pts</span>
+        </div>
+        <p class="section-instr">Fill in the subject pronoun, the correct form of <em>ser</em>, and the correct form of <em>estar</em> for each row.</p>
+        <div class="section-body">
+          <table class="conj-table">
+            <thead><tr><th style="width:25px">#</th><th>Pronombre</th><th>ser</th><th>estar</th></tr></thead>
+            <tbody id="conj-body"></tbody>
+          </table>
+        </div>
+        <div id="feedback-s3"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(2)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(3)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-4" class="section" style="display:none">
+      <div class="section-header">
+        <div class="section-indicator">Section 4 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(3)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(4)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">IV.</span>
+          <span class="section-title">Ser o estar</span>
+          <span class="section-pts">10 pts</span>
+        </div>
+        <p class="section-instr">Select the correct verb form for each sentence.</p>
+        <div class="section-body">
+          <div class="ser-estar-list" id="ser-estar-list"></div>
+        </div>
+        <div id="feedback-s4"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(3)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(4)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-5" class="section" style="display:none">
+      <div class="section-header">
+        <div class="section-indicator">Section 5 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(4)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(5)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">V.</span>
+          <span class="section-title">Traducción</span>
+          <span class="section-pts">30 pts</span>
+        </div>
+        <p class="section-instr">Translate each sentence into Spanish.</p>
+        <div class="section-body">
+          <div class="trad-list">
+            <div class="trad-item"><div class="trad-label"><span class="item-num">1</span> I am a student.</div><input class="text-input" id="s5-0" placeholder="En español..."></div>
+            <div class="trad-item"><div class="trad-label"><span class="item-num">2</span> She is from Mexico.</div><input class="text-input" id="s5-1" placeholder="En español..."></div>
+            <div class="trad-item"><div class="trad-label"><span class="item-num">3</span> The pencil is on the desk.</div><input class="text-input" id="s5-2" placeholder="En español..."></div>
+            <div class="trad-item"><div class="trad-label"><span class="item-num">4</span> We are happy today.</div><input class="text-input" id="s5-3" placeholder="En español..."></div>
+            <div class="trad-item"><div class="trad-label"><span class="item-num">5</span> How many books are there?</div><input class="text-input" id="s5-4" placeholder="En español..."></div>
+            <div class="trad-item"><div class="trad-label"><span class="item-num">6</span> Good morning! My name is [your name].</div><input class="text-input" id="s5-5" placeholder="En español..."></div>
+          </div>
+        </div>
+        <div id="feedback-s5"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(4)">← Anterior</button>
+          <button class="btn-nav" onclick="gradeAndNext(5)">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sec-6" class="section" style="display:none">
+      <div class="section-header">
+        <div class="section-indicator">Section 6 of 6</div>
+        <div class="nav-buttons">
+          <button class="btn-nav" onclick="nextSection(5)">← Anterior</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-head">
+          <span class="section-num">VI.</span>
+          <span class="section-title">Saludos y vocabulario</span>
+          <span class="section-pts">20 pts</span>
+        </div>
+        <div class="section-body">
+          <div class="vocab-subhead" style="margin-top:0">A. Emparejamiento / Matching <span style="font-weight:400;font-size:.7rem;color:var(--text-muted)">(10 pts)</span></div>
+          <p class="section-instr" style="padding:0;margin-bottom:.75rem">Write the letter of the correct English translation.</p>
+          <div class="matching-grid">
+            <div class="matching-left"><select class="match-select" id="s6a-0"><option value="">—</option><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option></select><span style="font-size:.88rem;font-style:italic">1. ¿Cómo te llamas?</span></div>
+            <div style="font-size:.88rem;color:var(--text-muted)">a. Nice to meet you.</div>
+            <div class="matching-left"><select class="match-select" id="s6a-1"><option value="">—</option><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option></select><span style="font-size:.88rem;font-style:italic">2. Mucho gusto.</span></div>
+            <div style="font-size:.88rem;color:var(--text-muted)">b. How are you? <em>(informal)</em></div>
+            <div class="matching-left"><select class="match-select" id="s6a-2"><option value="">—</option><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option></select><span style="font-size:.88rem;font-style:italic">3. Hasta luego.</span></div>
+            <div style="font-size:.88rem;color:var(--text-muted)">c. What is your name?</div>
+            <div class="matching-left"><select class="match-select" id="s6a-3"><option value="">—</option><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option></select><span style="font-size:.88rem;font-style:italic">4. ¿Cómo estás?</span></div>
+            <div style="font-size:.88rem;color:var(--text-muted)">d. See you later.</div>
+            <div class="matching-left"><select class="match-select" id="s6a-4"><option value="">—</option><option value="a">a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option><option value="e">e</option></select><span style="font-size:.88rem;font-style:italic">5. De nada.</span></div>
+            <div style="font-size:.88rem;color:var(--text-muted)">e. You're welcome.</div>
+          </div>
+
+          <div class="vocab-subhead">B. Escribe en español <span style="font-weight:400;font-size:.7rem;color:var(--text-muted)">(10 pts)</span></div>
+          <div class="vocab-grid-section">
+            <div class="vocab-item-b"><div class="vocab-prompt">1. 27</div><input class="text-input" id="s6b-0" placeholder="en español..."></div>
+            <div class="vocab-item-b"><div class="vocab-prompt">2. 13</div><input class="text-input" id="s6b-1" placeholder="en español..."></div>
+            <div class="vocab-item-b"><div class="vocab-prompt">3. the notebook</div><input class="text-input" id="s6b-2" placeholder="en español..."></div>
+            <div class="vocab-item-b"><div class="vocab-prompt">4. there is / are</div><input class="text-input" id="s6b-3" placeholder="en español..."></div>
+            <div class="vocab-item-b"><div class="vocab-prompt">5. Good evening!</div><input class="text-input" id="s6b-4" placeholder="en español..."></div>
+          </div>
+        </div>
+        <div id="feedback-s6"></div>
+      </div>
+
+      <div class="section-footer">
+        <div class="footer-nav">
+          <button class="btn-nav" onclick="nextSection(5)">← Anterior</button>
+        </div>
+        <button class="btn-nav" onclick="gradeAndNext(6)" style="background: var(--purple); color: #fff; border: none; margin-left: auto;">✓ Completado</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const S1_KEYS = [
+  { accept: ['quince', '15'] },
+  { accept: ['buenos dias', 'buenos dias.'] },
+  { accept: ['el cuaderno', 'cuaderno'] },
+  { accept: ['veintinueve', '29'] },
+  { accept: ['hasta luego', 'hasta luego.'] },
+];
+
+const S2_KEYS = [
+  { def: ['el'], indef: ['un'] },
+  { def: ['la'], indef: ['una'] },
+  { def: ['el'], indef: ['un'] },
+  { def: ['la'], indef: ['una'] },
+  { def: ['la'], indef: ['una'] },
+];
+
+const PRONOUNS = [
+  { pron: ['yo'], ser: ['soy'], estar: ['estoy'] },
+  { pron: ['tu', 'tú'], ser: ['eres'], estar: ['estas', 'estás'] },
+  { pron: ['el', 'él', 'ella', 'usted', 'ud'], ser: ['es'], estar: ['esta', 'está'] },
+  { pron: ['nosotros', 'nosotras'], ser: ['somos'], estar: ['estamos'] },
+  { pron: ['vosotros', 'vosotras'], ser: ['sois'], estar: ['estais', 'estáis'] },
+  { pron: ['ellos', 'ellas', 'ustedes', 'uds'], ser: ['son'], estar: ['estan', 'están'] },
+];
+
+const S4_DATA = [
+  { answer: 'es' },
+  { answer: 'estoy' },
+  { answer: 'está' },
+  { answer: 'somos' },
+  { answer: 'estás' },
+];
+
+const S5_KEYS = [
+  { accept: ['soy estudiante', 'yo soy estudiante'] },
+  { accept: ['ella es de mexico', 'es de mexico'] },
+  { accept: ['el lapiz esta en el escritorio', 'el lapiz esta sobre el escritorio'] },
+  { accept: ['estamos contentos hoy', 'estamos contentas hoy'] },
+  { accept: ['cuantos libros hay', '¿cuantos libros hay'] },
+  { special: 'name' },
+];
+
+const S6A_KEYS = ['c','a','d','b','e'];
+const S6B_KEYS = [
+  { accept: ['veintisiete', '27'] },
+  { accept: ['trece', '13'] },
+  { accept: ['el cuaderno', 'cuaderno'] },
+  { accept: ['hay'] },
+  { accept: ['buenas noches'] },
+];
+
+function norm(s) {
+  return String(s).trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[¡!¿?.,;:]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function match(student, accepted) {
+  return accepted.some(a => norm(student) === norm(a));
+}
+
+function buildConjTable() {
+  const tbody = document.getElementById('conj-body');
+  PRONOUNS.forEach((_, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td><input class="text-input conj-input" id="s3-pron-${i}"></td><td><input class="text-input conj-input" id="s3-ser-${i}"></td><td><input class="text-input conj-input" id="s3-estar-${i}"></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildSerEstar() {
+  const list = document.getElementById('ser-estar-list');
+  S4_DATA.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'ser-estar-item';
+    const pre = ['Ella', 'Yo', 'El cuaderno', 'Nosotros', '¿Cómo'][i];
+    const suf = ['muy inteligente.', 'cansado/a hoy.', 'en la mochila.', 'estudiantes.', 'tú?'][i];
+    div.innerHTML = `<span class="item-num">${i+1}</span><span>${pre}&nbsp;</span><div class="verb-choices" id="se-choices-${i}"><button class="verb-btn" data-value="es" onclick="selectVerb(${i},'es')">es</button><button class="verb-btn" data-value="está" onclick="selectVerb(${i},'está')">está</button><button class="verb-btn" data-value="soy" onclick="selectVerb(${i},'soy')">soy</button><button class="verb-btn" data-value="estoy" onclick="selectVerb(${i},'estoy')">estoy</button><button class="verb-btn" data-value="somos" onclick="selectVerb(${i},'somos')">somos</button><button class="verb-btn" data-value="estamos" onclick="selectVerb(${i},'estamos')">estamos</button><button class="verb-btn" data-value="eres" onclick="selectVerb(${i},'eres')">eres</button><button class="verb-btn" data-value="estás" onclick="selectVerb(${i},'estás')">estás</button></div><span>&nbsp;${suf}</span>`;
+    list.appendChild(div);
+  });
+}
+
+function selectVerb(row, val) {
+  document.querySelectorAll(`#se-choices-${row} .verb-btn`).forEach(b => b.classList.remove('selected'));
+  document.querySelector(`#se-choices-${row} [data-value="${val}"]`).classList.add('selected');
+}
+
+function nextSection(n) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(`sec-${n+1}`).style.display = 'block';
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function gradeAndNext(sectionNum) {
+  const fb = document.getElementById(`feedback-s${sectionNum}`);
+  let score = 0, points = 0;
+
+  if (sectionNum === 1) {
+    let correct = 0;
+    S1_KEYS.forEach((key, i) => {
+      const val = document.getElementById(`s1-${i}`).value;
+      const ok = match(val, key.accept);
+      if (ok) { correct++; document.getElementById(`s1-${i}`).classList.add('correct'); }
+      else { document.getElementById(`s1-${i}`).classList.add('incorrect'); }
+      document.getElementById(`s1-${i}`).disabled = true;
+    });
+    score = correct * 2;
+    points = 10;
+  } else if (sectionNum === 2) {
+    let correct = 0;
+    S2_KEYS.forEach((key, i) => {
+      const dOk = match(document.getElementById(`s2-def-${i}`).value, key.def);
+      const iOk = match(document.getElementById(`s2-indef-${i}`).value, key.indef);
+      if (dOk) { correct++; document.getElementById(`s2-def-${i}`).classList.add('correct'); }
+      else { document.getElementById(`s2-def-${i}`).classList.add('incorrect'); }
+      if (iOk) { correct++; document.getElementById(`s2-indef-${i}`).classList.add('correct'); }
+      else { document.getElementById(`s2-indef-${i}`).classList.add('incorrect'); }
+      document.getElementById(`s2-def-${i}`).disabled = true;
+      document.getElementById(`s2-indef-${i}`).disabled = true;
+    });
+    score = correct;
+    points = 10;
+  } else if (sectionNum === 3) {
+    let correct = 0;
+    PRONOUNS.forEach((key, i) => {
+      const pOk = match(document.getElementById(`s3-pron-${i}`).value, key.pron);
+      const sOk = match(document.getElementById(`s3-ser-${i}`).value, key.ser);
+      const eOk = match(document.getElementById(`s3-estar-${i}`).value, key.estar);
+      correct += pOk + sOk + eOk;
+      document.getElementById(`s3-pron-${i}`).classList.add(pOk ? 'correct' : 'incorrect');
+      document.getElementById(`s3-ser-${i}`).classList.add(sOk ? 'correct' : 'incorrect');
+      document.getElementById(`s3-estar-${i}`).classList.add(eOk ? 'correct' : 'incorrect');
+      document.getElementById(`s3-pron-${i}`).disabled = true;
+      document.getElementById(`s3-ser-${i}`).disabled = true;
+      document.getElementById(`s3-estar-${i}`).disabled = true;
+    });
+    score = Math.round(correct / 18 * 20 * 10) / 10;
+    points = 20;
+  } else if (sectionNum === 4) {
+    let correct = 0;
+    S4_DATA.forEach((item, i) => {
+      const val = document.querySelector(`#se-choices-${i} .selected`)?.dataset.value || '';
+      const ok = val === item.answer;
+      if (ok) correct++;
+      const btns = document.querySelectorAll(`#se-choices-${i} .verb-btn`);
+      btns.forEach(b => { b.disabled = true; b.classList.remove('selected'); if (ok && b.dataset.value === val) b.classList.add('correct'); else if (!ok && b.dataset.value === val) b.classList.add('incorrect'); });
+    });
+    score = correct * 2;
+    points = 10;
+  } else if (sectionNum === 5) {
+    let correct = 0;
+    S5_KEYS.forEach((key, i) => {
+      const val = document.getElementById(`s5-${i}`).value;
+      let ok = key.special === 'name' ? (norm(val).includes('buenos dias') && (norm(val).includes('me llamo') || norm(val).includes('mi nombre es'))) : match(val, key.accept);
+      if (ok) correct++;
+      document.getElementById(`s5-${i}`).classList.add(ok ? 'correct' : 'incorrect');
+      document.getElementById(`s5-${i}`).disabled = true;
+    });
+    score = correct * 5;
+    points = 30;
+  } else if (sectionNum === 6) {
+    let correct = 0;
+    S6A_KEYS.forEach((ans, i) => { if (document.getElementById(`s6a-${i}`).value === ans) correct++; document.getElementById(`s6a-${i}`).disabled = true; });
+    S6B_KEYS.forEach((key, i) => { if (match(document.getElementById(`s6b-${i}`).value, key.accept)) correct++; document.getElementById(`s6b-${i}`).disabled = true; });
+    score = correct;
+    points = 20;
+  }
+
+  fb.innerHTML = `<div class="section-feedback"><div class="section-feedback-head"><div><div class="section-feedback-label">Your Score</div><div class="section-feedback-score">${score} / ${points}</div></div></div></div>`;
+  
+  if (sectionNum < 6) {
+    setTimeout(() => nextSection(sectionNum), 500);
+  } else {
+    alert('✓ Examen completado! Review your answers above.');
+  }
+}
+
+buildConjTable();
+buildSerEstar();
+</script>
+</body>
+</html>
